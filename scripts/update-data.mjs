@@ -149,6 +149,10 @@ const findOnDeezer = async (t) => {
 };
 // Last.fm (optional, needs LASTFM_API_KEY).
 const LASTFM = (process.env.LASTFM_API_KEY ?? '').trim();
+// Set when Last.fm refuses the key outright (it began answering "Pro Required" in December 2026). From then
+// on Last.fm is skipped, and Deezer only fills in tracks that have no popularity or genres yet, so the
+// Last.fm-based values already in data.js aren't replaced with figures on a different scale.
+let lastfmDown = null;
 const NOT_GENRES = /^(seen live|favou?rites?|favou?rite (artists?|bands?|songs?)|awesome|love|loved|beautiful|cool|good|great|amazing|best|all|spotify|check out|albums i own|vinyl|under \d+ listeners|(fe)?male vocalists?|(fe)?male vocals?|vocalists?|singers?|bands?|duos?|[0-9]{2,4}s?|usa?|uk|american|british|english|irish|scottish|welsh|canadian|australian|french|swedish|norwegian|danish|german|european|sweden|norway|denmark|ireland|england|scotland|wales|france|germany|canada|australia|united states|united kingdom|birmingham|producers?|new york|london|brooklyn|chicago|philadelphia|los angeles|california|texas|dublin|manchester)$/;
 // One spelling per genre, so the charts don't split "hip hop" from "hip-hop".
 const ALIAS = { 'hip hop': 'hip-hop', hiphop: 'hip-hop', lofi: 'lo-fi', 'lo fi': 'lo-fi', 'r&b': 'rnb', 'r and b': 'rnb', 'alt country': 'alt-country', 'synth pop': 'synthpop', 'post punk': 'post-punk', 'post rock': 'post-rock', 'trip hop': 'trip-hop', 'singer songwriter': 'singer-songwriter' };
@@ -156,13 +160,18 @@ const ALIAS = { 'hip hop': 'hip-hop', hiphop: 'hip-hop', lofi: 'lo-fi', 'lo fi':
 const OVERRIDES = JSON.parse(await readFile(new URL('./genre-overrides.json', import.meta.url), 'utf8'));
 const lfCache = new Map();
 const lastfm = async (method, params) => {
+  if (lastfmDown) return null;
   for (let attempt = 0; attempt < 4; attempt++) {
     await sleep(250);
     const res = await fetch('https://ws.audioscrobbler.com/2.0/?' + new URLSearchParams({ method, ...params, autocorrect: '1', api_key: LASTFM, format: 'json' }));
     const body = await res.json().catch(() => null);
     if (body && !body.error) return body;
     if (body?.error === 6) return null; // not found
-    if (body && ![8, 11, 16, 29].includes(body.error)) throw new Error(`Last.fm error ${body.error}: ${body.message}`);
+    if (body && ![8, 11, 16, 29].includes(body.error)) {
+      lastfmDown = `Last.fm error ${body.error}: ${body.message}`;
+      console.warn(`::warning::${lastfmDown}; using Deezer only for tracks with no popularity or genres yet.`);
+      return null;
+    }
     await sleep(2000 * (attempt + 1));
   }
   throw new Error('Last.fm is not responding');
@@ -228,6 +237,12 @@ try {
     scored.push({ t, p, how, g, lb, matched: !!hits || source.length > 0 });
   }
   // Only apply once every lookup has finished, so a half-finished run can't leave mixed sources.
+  for (const s of scored) {
+    // With Last.fm down, tracks that already have values keep them (see lastfmDown).
+    const was = old.get(s.t.id);
+    if (lastfmDown && was?.p) { if (s.how?.startsWith('Deezer')) popDeezer--; s.p = undefined; s.how = 'kept, Last.fm unavailable'; }
+    if (lastfmDown && was?.g?.length) s.matched = false;
+  }
   for (const { t, p, how, g, lb, matched } of scored) {
     console.log(`popularity ${String(old.get(t.id)?.p ?? '-').padStart(3)} -> ${String(p ?? 'kept').padStart(4)}  ${t.n} / ${t.ar[0]}  [${how ?? 'no source'}]  genres: ${g.join(', ') || 'none'}`);
     if (p != null) t.p = p;
@@ -236,6 +251,7 @@ try {
     // Spotify no longer returns album labels either, so new tracks take theirs from Deezer.
     if (!t.lb) t.lb = lb;
   }
+  if (lastfmDown) notes.push(`${lastfmDown}. Last.fm was skipped: tracks that already had popularity and genres kept them, and the rest came from Deezer.`);
   notes.push(`Popularity: ${popLastfm} from Last.fm listeners, ${popDeezer} from Deezer. Genres: ${LASTFM ? `${fromLastfm} from Last.fm or overrides, the rest from Deezer` : 'from Deezer (no LASTFM_API_KEY set)'}.`);
   if (unmatched.length) notes.push(`No popularity source found (left as it was): ${unmatched.map((t) => `${t.n} by ${t.ar[0]}`).join('; ')}`);
   if (noGenre.length) notes.push(`No genre found for ${noGenre.length} tracks: ${noGenre.map((t) => `${t.n} by ${t.ar[0]}`).join('; ')}`);
