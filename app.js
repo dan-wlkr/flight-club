@@ -287,6 +287,8 @@
       Norway: (g) => { rect(g, 0, 0, 20, 13, R); line(g, 7, 0, 7, 13, W, 3.8); line(g, 0, 6.5, 20, 6.5, W, 3.8); line(g, 7, 0, 7, 13, B, 1.8); line(g, 0, 6.5, 20, 6.5, B, 1.8); },
       Denmark: (g) => { rect(g, 0, 0, 20, 13, R); line(g, 7, 0, 7, 13, W, 2.6); line(g, 0, 6.5, 20, 6.5, W, 2.6); },
       Sweden: (g) => { rect(g, 0, 0, 20, 13, B); line(g, 7, 0, 7, 13, Y, 2.8); line(g, 0, 6.5, 20, 6.5, Y, 2.8); },
+      Spain: (g) => { rect(g, 0, 0, 20, 13, R); rect(g, 0, 13 / 4, 20, 13 / 2, Y); },
+      Japan: (g) => { rect(g, 0, 0, 20, 13, W); g.append('circle').attr('cx', 10).attr('cy', 6.5).attr('r', 3.9).style('fill', R); },
       Canada: (g) => { rect(g, 0, 0, 20, 13, W); rect(g, 0, 0, 5, 13, R); rect(g, 15, 0, 5, 13, R); g.append('polygon').attr('points', '10,2.2 11,4.6 12.6,4 12,6.2 13.6,6.8 10.8,8.4 10.8,10.8 9.2,10.8 9.2,8.4 6.4,6.8 8,6.2 7.4,4 9,4.6').style('fill', R); },
       Australia: (g) => {
         rect(g, 0, 0, 20, 13, B);
