@@ -11,5 +11,6 @@ export const weekOf = (tracks) => {
 export const shareDescription = (week, songs) => (week && songs ? `Week ${week} | Songs #1 to #${songs}` : 'A shared playlist');
 
 // Returns index.html with the og:description replaced; unchanged if the tag isn't there.
-export const withShareDescription = (html, tracks) =>
-  html.replace(/(<meta property="og:description" content=")[^"]*(">)/, `$1${shareDescription(weekOf(tracks), (tracks ?? []).length)}$2`);
+// A kick (such as "Christmas") takes the week's place, for pages where the week count means nothing.
+export const withShareDescription = (html, tracks, kick) =>
+  html.replace(/(<meta property="og:description" content=")[^"]*(">)/, `$1${kick && tracks?.length ? `${kick} | Songs #1 to #${tracks.length}` : shareDescription(weekOf(tracks), (tracks ?? []).length)}$2`);

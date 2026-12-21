@@ -26,6 +26,13 @@
   if (window.FC_UPDATED) $('#updated').textContent = 'Last updated ' + new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Europe/London' }).format(new Date(window.FC_UPDATED)).replace(',', ' at');
   const ukDay = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' });
 
+  // A new playlist page can go up before its first data run; say so rather than draw empty charts.
+  if (!window.FC_TRACKS.length) {
+    $$('.pn, #chips, #stats').forEach((e) => { e.style.display = 'none'; });
+    $('#stats').after(h('p', { class: 'sub', style: 'text-align:center;margin:40px 0' }, 'No tracks yet. Check back soon.'));
+    document.documentElement.classList.remove('loading');
+    return;
+  }
   const T = window.FC_TRACKS.map((t) => {
     const year = +t.rd.slice(0, 4), mo = t.rd.length >= 7 ? +t.rd.slice(5, 7) : 7, secs = Math.round(t.ms / 1000), at = new Date(t.at);
     return {
@@ -91,7 +98,7 @@
     const lo = d3.min(S, (t) => t.year), hi = d3.max(S, (t) => t.year);
     $('#range').replaceChildren(h('span', { class: 'sl' }, 'Songs '), `#1 to #${T.length}`);
     // The header's week number is for the whole playlist, so it doesn't change with the curator filter.
-    $('#weekno').textContent = 'Week ' + (Math.floor((d3.max(T, (t) => +t.at) - d3.min(T, (t) => +t.at)) / 864e5 / 7) + 1);
+    $('#weekno').textContent = window.FC_KICK || 'Week ' + (Math.floor((d3.max(T, (t) => +t.at) - d3.min(T, (t) => +t.at)) / 864e5 / 7) + 1);
     const stats = [[S.length, 'Tracks'], [new Set(S.flatMap((t) => t.ar)).size, 'Artists'], [LABELS.size, 'Labels'], [hi - lo, 'Years']];
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     $('#stats').replaceChildren(...stats.map(([n, l]) => {
@@ -416,7 +423,9 @@
   // A panel keeps its 'play' class after its entrance, because taking it off restyles every mark at once and stutters the scroll.
   // It comes off only when the chart is rebuilt anyway, so a redraw doesn't replay the entrance.
   const settle = (el) => el && el.classList.remove('play');
-  const drawCharts = () => { $$('.pn.play').forEach(settle); [drawTimeline, drawWaffle, drawLengths, drawPopularity, drawClock, drawCountries, drawRanges, drawLabels, drawGenres].forEach((f) => { try { f(); } catch (e) { console.error(e); } }); drawRanges(); applyFilter(); };
+  const drawCharts = () => { $$('.pn.play').forEach(settle); [[drawTimeline, '#c-timeline'], [drawWaffle, '#c-waffle'], [drawLengths, '#c-lengths'], [drawPopularity, '#c-pop'], [drawClock, '#c-clock'], [drawCountries, '#c-countries'], [drawRanges, '#c-ranges'], [drawLabels, '#c-labels'], [drawGenres, '#c-genres']]
+    // A slimmer page (such as /christmas) leaves some charts out; their drawing is skipped.
+    .forEach(([f, sel]) => { if (!$(sel)) return; try { f(); } catch (e) { console.error(e); } }); if ($('#c-ranges')) drawRanges(); applyFilter(); };
 
   // ---------- detail drawer ----------
   const drawer = $('#drawer'), scrim = $('#scrim'), dbody = $('#dbody');

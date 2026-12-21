@@ -12,7 +12,9 @@ import { cleanTitle } from './titles.mjs';
 import { withShareDescription } from './share.mjs';
 
 const PLAYLIST = process.env.SPOTIFY_PLAYLIST_ID || '1noTAUTrixdczkgwNdt3PN';
-const FILE = new URL('../data.js', import.meta.url);
+// DATA_DIR points at another page's folder (such as christmas) to rebuild its data.js and index.html instead of the main ones.
+const DIR = new URL(`../${process.env.DATA_DIR ? process.env.DATA_DIR.replace(/^\/+|\/+$/g, '') + '/' : ''}`, import.meta.url);
+const FILE = new URL('data.js', DIR);
 const API = 'https://api.spotify.com/v1';
 
 const need = (k) => { const v = process.env[k]; if (!v) throw new Error(`Missing environment variable ${k}`); return v; };
@@ -297,5 +299,5 @@ if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SU
 await writeFile(FILE, `window.FC_TRACKS=${JSON.stringify(tracks)};\n\nwindow.FC_COUNTRY=${JSON.stringify(countries)};\n\nwindow.FC_UPDATED=${JSON.stringify(new Date().toISOString().slice(0, 19) + 'Z')};\n`);
 
 // The link preview's description matches the masthead ("Week 17 | Songs #1 to #102").
-const PAGE = new URL('../index.html', import.meta.url), page = await readFile(PAGE, 'utf8'), shared = withShareDescription(page, tracks);
+const PAGE = new URL('index.html', DIR), page = await readFile(PAGE, 'utf8'), shared = withShareDescription(page, tracks, process.env.SHARE_KICK);
 if (shared !== page) await writeFile(PAGE, shared);

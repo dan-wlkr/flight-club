@@ -24,3 +24,8 @@ test('rewrites only the og:description tag', () => {
   assert.equal(out, '<meta name="description" content="Keep me">\n<meta property="og:description" content="Week 17 | Songs #1 to #2">\n');
   assert.equal(withShareDescription('<p>no tag</p>', []), '<p>no tag</p>');
 });
+
+test('a kick takes the week\'s place', () => {
+  const html = '<meta property="og:description" content="Old text">';
+  assert.equal(withShareDescription(html, [t('2026-12-01T09:00:00Z'), t('2026-12-20T09:00:00Z')], 'Christmas'), '<meta property="og:description" content="Christmas | Songs #1 to #2">');
+});
