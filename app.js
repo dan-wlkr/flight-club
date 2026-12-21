@@ -381,7 +381,8 @@
         const by = PEOPLE.map((p) => [p, d3.sum(d.ts.filter((t) => t.by === p), (t) => t.w[w])]).filter(([, n]) => n);
         const open = () => go('word-' + w);
         return h('tr', { class: 'a-up', style: `--i:${i}`, tabindex: 0, role: 'link', title: by.map(([p, n]) => `${p}: ${n}`).join(', '), onclick: open, onkeydown: (ev) => { if (ev.key === 'Enter') open(); } },
-          h('td', { class: 'rk' }, i + 1), h('td', { class: 'wd' }, w),
+          // The bar sits in its own column, and again under the word for phones, where the page shows only that one.
+          h('td', { class: 'rk' }, i + 1), h('td', { class: 'wd' }, w, h('span', { class: 'stack', 'aria-hidden': 'true', style: `width:${(100 * d.n / max).toFixed(1)}%` }, by.map(([p, n]) => h('i', { style: `flex:${n};background:${col(p)}` })))),
           h('td', { class: 'bar' }, h('span', { class: 'stack', style: `width:${(100 * d.n / max).toFixed(1)}%` }, by.map(([p, n]) => h('i', { 'data-p': p, style: `flex:${n};background:${col(p)}` })))),
           h('td', { class: 'num' }, d.n), h('td', { class: 'num' }, d.ts.length));
       }))));
@@ -405,8 +406,12 @@
 
   const drawGenres = () => {
     const rows = [...GENRES].map(([genre, v]) => ({ genre, n: v.length })).sort((a, b) => b.n - a.n || a.genre.localeCompare(b.genre)).slice(0, 10);
-    const { svg, W, H } = svgIn($('#c-genres'), innerWidth >= 960 ? 340 : 260, 'The ten most common genre tags, sized by number of tracks');
-    const root = d3.treemap().size([W, H]).paddingInner(innerWidth >= 960 ? 8 : 3).round(true)(d3.hierarchy({ children: rows }).sum((d) => d.n || 0));
+    const el = $('#c-genres'), tall = innerWidth >= 960 ? 340 : 260, W0 = el.clientWidth || 300;
+    const layout = (W, H) => d3.treemap().size([W, H]).paddingInner(innerWidth >= 960 ? 8 : 3).round(true)(d3.hierarchy({ children: rows }).sum((d) => d.n || 0));
+    // When a few genres dwarf the rest (lots of one-offs), the small tiles get too small to name: show a ranked list of bars instead.
+    if (layout(W0, tall).leaves().some((d) => d.x1 - d.x0 < 58 || d.y1 - d.y0 < 34)) return drawGenreBars(el, rows);
+    const { svg, W, H } = svgIn(el, tall, 'The ten most common genre tags, sized by number of tracks');
+    const root = layout(W, H);
     const g = svg.append('g').selectAll('g').data(root.leaves()).join('g').attr('transform', (d) => `translate(${d.x0},${d.y0})`).attr('class', 'hit')
       .attr('tabindex', 0).attr('role', 'link').on('click', (ev, d) => go('genre-' + slug(d.data.genre))).on('keydown', (ev, d) => { if (ev.key === 'Enter') go('genre-' + slug(d.data.genre)); });
     // Each tile pops in with its name and count, so the labels never show before their tile.
@@ -430,6 +435,19 @@
       if (fv >= 8) d3.select(this).append('text').style('font-size', fv + 'px').style('font-weight', 700).attr('transform', `translate(${6 + fv * 0.25},6) rotate(90)`).text(name);
     });
     tile.filter((d) => d.y1 - d.y0 > 50 && d.x1 - d.x0 > 29).append('text').attr('x', 6).attr('y', (d) => d.y1 - d.y0 - 7).style('font-size', '22px').style('font-weight', 800).style('letter-spacing', '-0.04em').text((d) => d.data.n);
+  };
+
+  const drawGenreBars = (el, rows) => {
+    const { svg, W, H } = svgIn(el, rows.length * 30, 'The ten most common genre tags, by number of tracks');
+    const rowH = H / rows.length, x0 = Math.min(W * 0.48, Math.max(90, d3.max(rows, (d) => d.genre.length) * 7 + 14)), x = d3.scaleLinear([0, d3.max(rows, (d) => d.n)], [x0, W - 30]);
+    const g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (d, i) => `translate(0,${i * rowH + rowH / 2})`).attr('class', 'trow').style('cursor', 'pointer')  // not 'hit': the genre tiles' hover styles would fill the whole row
+     
+      .attr('tabindex', 0).attr('role', 'link').on('click', (ev, d) => go('genre-' + slug(d.genre))).on('keydown', (ev, d) => { if (ev.key === 'Enter') go('genre-' + slug(d.genre)); });
+    g.append('rect').attr('class', 'bg').attr('x', -8).attr('y', -rowH / 2 + 1).attr('width', W + 8).attr('height', rowH - 2);
+    const r = g.append('g').attr('class', 'rin');
+    r.append('text').attr('dy', '0.35em').style('font-size', '12.5px').style('font-weight', 700).style('fill', 'var(--ink)').text((d) => d.genre);
+    r.append('rect').attr('x', x0).attr('y', -8).attr('height', 16).attr('width', (d) => x(d.n) - x0).attr('class', 'a-grow').style('--i', (d, i) => i).style('fill', 'var(--sun)');
+    r.append('text').attr('x', (d) => x(d.n) + 8).attr('dy', '0.35em').style('font-size', '12.5px').style('font-weight', 800).style('fill', 'var(--ink)').text((d) => d.n);
   };
 
   const SORTS = { added: (a, b) => b.at - a.at, old: (a, b) => a.when - b.when, new: (a, b) => b.when - a.when, long: (a, b) => b.secs - a.secs, short: (a, b) => a.secs - b.secs };
