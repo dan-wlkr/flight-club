@@ -181,7 +181,10 @@
     const { svg, W, x, top, bot, lines } = barcode(el, 130, null, true, S);
     lines.attr('data-p', (d) => d.by);
     const old = d3.least(S, (t) => t.when), share = Math.round(100 * S.filter((t) => t.year === NEW).length / S.length);
-    svg.append('text').attr('x', 0).attr('y', 1.2 * u).style('font-size', '11.5px').style('font-weight', 600).text(`↓ ${old.year}: ${old.n}, ${old.artist}`);
+    const first = svg.append('text').attr('x', 0).attr('y', 1.2 * u).style('font-size', '11.5px').style('font-weight', 600).text(`↓ ${old.year}: ${old.n}, ${old.artist}`);
+    // On a narrow screen the oldest track's name can run off the edge: cut it short with an ellipsis.
+    const room = W - 4, el0 = first.node(), full = el0.textContent;
+    if (el0.getComputedTextLength() > room) { let n = full.length; while (n > 8 && (el0.textContent = full.slice(0, n).trimEnd() + '…', el0.getComputedTextLength() > room)) n--; first.append('title').text(full); }
     svg.append('text').attr('x', W).attr('y', (W < 600 ? 2.7 : 1.2) * u).attr('text-anchor', 'end').style('font-size', '11.5px').style('font-weight', 600).text(`${share}% of ${state.who ? state.who + '’s picks' : 'the playlist'} came out in ${NEW} ↓`);
     const cursor = svg.append('line').attr('y1', top - 5).attr('y2', bot).style('stroke', 'var(--ink)').style('stroke-width', 2).style('display', 'none');
     const node = svg.node();
