@@ -501,7 +501,7 @@
     ] };
   };
   const setView = (kick, title, ts, extra = [], c) => {
-    const solo = ['Genre', 'Country', 'Label', 'Decade'].includes(kick), ys = d3.extent(ts, (t) => t.year), split = PEOPLE.map((p) => [p, ts.filter((t) => t.by === p).length]).filter(([, n]) => n);
+    const solo = ['Genre', 'Country', 'Label', 'Decade', 'Lyric'].includes(kick), ys = d3.extent(ts, (t) => t.year), split = PEOPLE.map((p) => [p, ts.filter((t) => t.by === p).length]).filter(([, n]) => n);
     return { kick, c, body: [
       h('h3', { class: kick === 'Curator' ? 'name' : null }, title),
       solo ? h('div', { class: 'solo one' }, h('b', {}, ts.length), h('span', {}, ts.length === 1 ? 'track' : 'tracks')) : h('div', { class: 'tiles' }, tile(ts.length, ts.length === 1 ? 'Track' : 'Tracks'), kick === 'Curator' ? null : tile(ys[0] === ys[1] ? ys[0] : `${ys[0]}–${String(ys[1]).slice(2)}`, 'Released'), tile(mmss(d3.sum(ts, (t) => t.secs)), 'Running time')),
