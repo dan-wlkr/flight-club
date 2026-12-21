@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f8f6f1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e0d0c" media="(prefers-color-scheme: dark)">
-<title>Flight Club Christmas</title>
-<meta name="description" content="The Flight Club Christmas playlist: who picked what, where it comes from and the genres it covers.">
+<title>Sleigh Club</title>
+<meta name="description" content="The Sleigh Club Christmas playlist: who picked what, where it comes from and the genres it covers.">
 <!-- Link previews (WhatsApp, iMessage, Slack and others) -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Flight Club">
-<meta property="og:title" content="Flight Club Christmas">
-<meta property="og:description" content="Christmas">
+<meta property="og:site_name" content="Sleigh Club">
+<meta property="og:title" content="Sleigh Club">
+<meta property="og:description" content="Holly Jolly Walker Christmas">
 <meta property="og:url" content="https://flightclub.danwalker.site/christmas/">
 <meta property="og:image" content="https://flightclub.danwalker.site/og.png?v=7">
 <meta property="og:image:type" content="image/png">
@@ -250,6 +250,9 @@ h1 .w2{position:relative;z-index:4}
 @keyframes note{0%{opacity:0;transform:rotate(var(--r)) scale(.5)}6%{opacity:1}12%{transform:rotate(var(--r)) scale(1.12)}22%{transform:translate(-1px,-1px) rotate(var(--r)) scale(1)}60%{opacity:1;transform:translate(-7px,-8px) rotate(calc(var(--r) + var(--w)))}100%{opacity:0;transform:translate(-14px,-17px) rotate(calc(var(--r) - var(--w)))}}
 /* Christmas: the paper plane as Santa's sleigh. Two sets of gold runners, the far one set back and darker so the sleigh has depth,
    joined by crossbars; a shaded red body with a gold trim that rides the flap of the lower wing. */
+/* The longer kicker needs the room on a phone: the song count keeps to one line and drops its "Songs" label. */
+.mast .kick #range{white-space:nowrap}
+@media (max-width:520px){.mast .kick .sl{display:none}}
 .plane .sleigh{fill:url(#fc-red)}
 .plane .run{fill:none;stroke:url(#fc-gold);stroke-width:calc(var(--sw,2px)*1.15);vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
 .plane .run.far{stroke:#8a5f12;stroke-width:calc(var(--sw,2px)*.9)}
@@ -348,7 +351,7 @@ h1 .w2{position:relative;z-index:4}
       </svg></span></div>
     </div></div>
     <div class="kick"><span id="weekno"></span><span id="range"></span></div>
-    <h1 id="title"><span id="fit"><span class="w w1">Flight</span> <span class="w w2">Club</span></span></h1>
+    <h1 id="title"><span id="fit"><span class="w w1">Sleigh</span> <span class="w w2">Club</span></span></h1>
   </header>
 
   <span id="weeks" hidden></span><!-- kept so older cached scripts do not break -->
@@ -410,7 +413,7 @@ h1 .w2{position:relative;z-index:4}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <!-- The ?v= values make a new page fetch its matching script instead of a cached older one; bump the app.js one whenever app.js changes. -->
-<script>window.FC_KICK = 'Christmas';</script>
+<script>window.FC_KICK = 'Holly Jolly Walker Christmas';</script>
 <script src="data.js"></script>
 <script src="../app.js?v=20261221a"></script>
 </body>
