@@ -248,7 +248,15 @@ h1 .w2{position:relative;z-index:4}
 .note{position:absolute;pointer-events:none;color:var(--ink);animation:note 2.8s ease-out forwards;line-height:0;transform:rotate(var(--r,0deg))}
 .note svg{display:block;overflow:visible;fill:currentColor;stroke:currentColor}
 @keyframes note{0%{opacity:0;transform:rotate(var(--r)) scale(.5)}6%{opacity:1}12%{transform:rotate(var(--r)) scale(1.12)}22%{transform:translate(-1px,-1px) rotate(var(--r)) scale(1)}60%{opacity:1;transform:translate(-7px,-8px) rotate(calc(var(--r) + var(--w)))}100%{opacity:0;transform:translate(-14px,-17px) rotate(calc(var(--r) - var(--w)))}}
-@media (prefers-reduced-motion:reduce){.plane .mv{animation:none}.note{animation:none}}
+/* Christmas: the paper plane as Santa's sleigh. Runners underneath, a red body, a hat on the tail that rides the flap of the top wing. */
+.plane .sleigh{fill:var(--p0)}
+.plane .run{fill:none;stroke:var(--ink);stroke-width:var(--sw,2px);vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.plane .run.halo{stroke:var(--paper);stroke-width:calc(var(--sw,2px) + 3.2px)}
+.plane .hat{fill:var(--p0);stroke:var(--ink);stroke-width:var(--sw,2px);vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.plane .fur{fill:var(--paper);stroke:var(--ink);stroke-width:var(--sw,2px);vector-effect:non-scaling-stroke}
+.cap{animation:cap .98s ease-in-out infinite alternate}
+@keyframes cap{from{transform:translateY(0)}to{transform:translateY(3.6px)}}
+@media (prefers-reduced-motion:reduce){.plane .mv,.cap{animation:none}.note{animation:none}}
 @container (max-width:400px){.cur .pick button{padding:4px 6px;font-size:10.5px;white-space:nowrap}.cur .cn{font-size:19px}.cur .chd{flex-wrap:nowrap;gap:6px}.cur .pick{flex-wrap:nowrap;gap:3px}}
 @container (max-width:315px){.cur .chd{flex-wrap:wrap}}
 @media (hover:hover){
@@ -332,9 +340,11 @@ h1 .w2{position:relative;z-index:4}
   <header class="mast">
     <div class="skyrule"><div class="sky" id="sky" aria-hidden="true">
       <div class="fly" id="fly"><span class="bob"><svg class="plane" id="plane" viewBox="0 0 124 56">
+        <path class="run halo" d="M41 31V53M80 25V53M14 53H94C102 53 106 48 105 42"/><path class="run" d="M41 31V53M80 25V53M14 53H94C102 53 106 48 105 42"/>
         <path class="o mv wingA" d="M8 9l110 18H30z"/>
         <path class="o mv keel" d="M30 27l-6 22l20-14z"/>
-        <path class="s mv wingB" d="M30 27h88L14 46z"/>
+        <path class="s sleigh mv wingB" d="M30 27h88L14 46z"/>
+        <g class="cap"><path class="hat" d="M5 9C6 1 10-4 17-6C13-2 13 4 15 10Z"/><circle class="fur" cx="18" cy="-6" r="2.6"/><path class="fur" d="M3 8.5Q10 6 17 9.5L16.5 13Q10 10 3.5 12Z"/></g>
       </svg></span></div>
     </div></div>
     <div class="kick"><span id="weekno"></span><span id="range"></span></div>
