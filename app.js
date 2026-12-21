@@ -44,14 +44,13 @@
     };
   });
   const byId = Object.fromEntries(T.map((t) => [t.id, t]));
-  // A page can fix the curator order (and so their colours) with window.FC_PEOPLE; anyone not listed follows, alphabetically.
-  const PEOPLE = [...new Set(T.map((t) => t.by))].sort((a, b) => {
-    const o = window.FC_PEOPLE || [], i = o.indexOf(a), j = o.indexOf(b);
-    return (i < 0 ? 1e3 : i) - (j < 0 ? 1e3 : j) || a.localeCompare(b);
-  });
+  const PEOPLE = [...new Set(T.map((t) => t.by))].sort();
+  // Curators are listed alphabetically. A page can fix who gets which ink with window.FC_PEOPLE (first name, first ink);
+  // anyone not listed takes the next ink along.
+  const INK_ORDER = [...(window.FC_PEOPLE || []).filter((p) => PEOPLE.includes(p)), ...PEOPLE.filter((p) => !(window.FC_PEOPLE || []).includes(p))];
   // Three curator inks on the main site; a page with more curators (such as /christmas, with six) defines --p3 to --p5.
   const INKS = ['var(--p0)', 'var(--p1)', 'var(--p2)', 'var(--p3,var(--p0))', 'var(--p4,var(--p1))', 'var(--p5,var(--p2))'];
-  const col = (p) => INKS[Math.max(0, PEOPLE.indexOf(p)) % INKS.length];
+  const col = (p) => INKS[Math.max(0, INK_ORDER.indexOf(p)) % INKS.length];
   const group = (key, arr = T) => { const m = new Map(); arr.forEach((t) => [].concat(key(t)).forEach((k) => { if (!m.has(k)) m.set(k, []); m.get(k).push(t); })); return m; };
   const ALL_GENRES = group((t) => t.g);
   let S = T, LABELS, GENRES, DECADES, COUNTRIES;
