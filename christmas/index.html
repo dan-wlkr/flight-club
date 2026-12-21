@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f8f6f1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e0d0c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#9b1c23">
 <title>Sleigh Club</title>
 <meta name="description" content="The Sleigh Club Christmas playlist: who picked what, where it comes from and the genres it covers.">
 <!-- Link previews (WhatsApp, iMessage, Slack and others) -->
@@ -249,11 +248,21 @@ h1 .w2{position:relative;z-index:4}
 .note svg{display:block;overflow:visible;fill:currentColor;stroke:currentColor}
 @keyframes note{0%{opacity:0;transform:rotate(var(--r)) scale(.5)}6%{opacity:1}12%{transform:rotate(var(--r)) scale(1.12)}22%{transform:translate(-1px,-1px) rotate(var(--r)) scale(1)}60%{opacity:1;transform:translate(-7px,-8px) rotate(calc(var(--r) + var(--w)))}100%{opacity:0;transform:translate(-14px,-17px) rotate(calc(var(--r) - var(--w)))}}
 /* Christmas: the paper plane as Santa's sleigh. Two sets of gold runners, the far one set back and darker so the sleigh has depth,
-   joined by crossbars; a shaded red body with a gold trim that rides the flap of the lower wing. */
+   joined by crossbars; a shaded green body with a gold trim that rides the flap of the lower wing. */
+/* Christmas: a deep red page with snow falling behind cream cards. The masthead, chips and footer sit straight on the red,
+   so they swap to cream type; the cards keep the usual paper and ink so the charts read as they do on the main site. */
+:root{--page:#9b1c23;--snow:#f7efe1}
+html,body{background:var(--page)}
+.mast,.chips,footer,.loader,.wrap>.sub{--paper:var(--page);--paper-2:#86161d;--ink:var(--snow);--hair:color-mix(in srgb,var(--snow) 35%,transparent);color:var(--ink)}
+.sky{--p0:var(--snow);--p1:#f0cd6e;--p2:#a6dcb9}
+.chip i{box-shadow:0 0 0 1.5px var(--snow)}
+.stats.headline,.pn{background:var(--paper);border-color:transparent;box-shadow:0 10px 30px -16px rgba(40,0,0,.6)}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1}
 /* The longer kicker needs the room on a phone: the song count keeps to one line and drops its "Songs" label. */
 .mast .kick #range{white-space:nowrap}
 @media (max-width:520px){.mast .kick .sl{display:none}}
-.plane .sleigh{fill:url(#fc-red)}
+.plane .sleigh{fill:url(#fc-green)}
 .plane .run{fill:none;stroke:url(#fc-gold);stroke-width:calc(var(--sw,2px)*1.15);vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
 .plane .run.far{stroke:#8a5f12;stroke-width:calc(var(--sw,2px)*.9)}
 .plane .run.halo{stroke:var(--paper);stroke-width:calc(var(--sw,2px)*1.15 + 3px)}
@@ -338,11 +347,39 @@ h1 .w2{position:relative;z-index:4}
   }
   requestAnimationFrame(tick);
 })();</script>
+<canvas id="snow" aria-hidden="true"></canvas>
+<script>(function(){
+  // Gentle snow behind the page. Few flakes, slow fall and a little sway; one still frame for reduced motion; it rests while the tab is hidden.
+  var c = document.getElementById('snow'), x = c.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches, F = [], W, H, last = 0;
+  function flake(top){ return { x: Math.random() * W, y: top ? -5 : Math.random() * H, r: 0.8 + Math.random() * 2.2, v: 0.25 + Math.random() * 0.55, a: 0.35 + Math.random() * 0.5, p: Math.random() * 6.28, s: 0.3 + Math.random() * 0.7 }; }
+  function size(){
+    var d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
+    var n = Math.round(Math.min(140, W * H / 11000)); while (F.length < n) F.push(flake(false)); F.length = n;
+  }
+  function draw(){
+    x.clearRect(0, 0, W, H); x.fillStyle = '#fff';
+    for (var i = 0; i < F.length; i++) { var f = F[i]; x.globalAlpha = f.a; x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.283); x.fill(); }
+  }
+  function step(t){
+    var k = Math.min(3, (t - (last || t)) / 16.7); last = t;
+    for (var i = 0; i < F.length; i++) {
+      var f = F[i]; f.p += 0.012 * k; f.y += f.v * k * (0.6 + f.r / 3); f.x += Math.sin(f.p) * f.s * 0.4 * k;
+      if (f.y > H + 5) { F[i] = flake(true); } if (f.x < -5) f.x = W + 5; else if (f.x > W + 5) f.x = -5;
+    }
+    draw(); if (!document.hidden) requestAnimationFrame(step); else { last = 0; run = false; }
+  }
+  size(); addEventListener('resize', function(){ size(); if (still) draw(); });
+  if (still) { draw(); return; }
+  var run = true;
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden && !run) { run = true; requestAnimationFrame(step); } });
+  requestAnimationFrame(step);
+})();</script>
 <div class="wrap" id="app">
   <header class="mast">
     <div class="skyrule"><div class="sky" id="sky" aria-hidden="true">
       <div class="fly" id="fly"><span class="bob"><svg class="plane" id="plane" viewBox="0 0 124 56">
-        <defs><linearGradient id="fc-gold" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="55"><stop offset="0" stop-color="#f0cd6e"/><stop offset=".55" stop-color="#c8922a"/><stop offset="1" stop-color="#8a5f12"/></linearGradient><linearGradient id="fc-red" gradientUnits="userSpaceOnUse" x1="0" y1="27" x2="0" y2="46"><stop offset="0" stop-color="#d23a36"/><stop offset="1" stop-color="#8e1820"/></linearGradient></defs>
+        <defs><linearGradient id="fc-gold" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="55"><stop offset="0" stop-color="#f0cd6e"/><stop offset=".55" stop-color="#c8922a"/><stop offset="1" stop-color="#8a5f12"/></linearGradient><linearGradient id="fc-green" gradientUnits="userSpaceOnUse" x1="0" y1="27" x2="0" y2="46"><stop offset="0" stop-color="#2a8a57"/><stop offset="1" stop-color="#0f4a2d"/></linearGradient></defs>
         <path class="run halo" d="M16 45.5C16 49 18 50.5 22 50.5H97C105 50.5 109.5 47 111 41.5C112.5 36 108 33.5 105 36C103 38 104.5 41 107 40.5M47.5 38C45.5 43 45.5 47 48 50.5M84 30C82 37 82 45 85 50.5"/><path class="run far" d="M16 45.5C16 49 18 50.5 22 50.5H97C105 50.5 109.5 47 111 41.5C112.5 36 108 33.5 105 36C103 38 104.5 41 107 40.5M47.5 38C45.5 43 45.5 47 48 50.5M84 30C82 37 82 45 85 50.5"/>
         <path class="o mv wingA" d="M8 9l110 18H30z"/>
         <path class="o mv keel" d="M30 27l-6 22l20-14z"/>
