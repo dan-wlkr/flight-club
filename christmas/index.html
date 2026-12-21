@@ -264,6 +264,20 @@ html,body{background:var(--page)}
 .wrap #c-genres g.hit:hover text,.wrap #c-genres g.hit:focus-visible text{fill:var(--paper)}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .wrap{position:relative;z-index:1}
+/* Most used lyrics: a ruled table, with a bar split by who picked the songs. */
+.words{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.words th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:600;opacity:.72;padding:0 8px 8px;border-bottom:1px solid var(--ink)}
+.words td{padding:9px 8px;border-bottom:1px solid var(--hair);vertical-align:middle}
+.words tr[role=link]{cursor:pointer;transition:background .3s}
+.words tr[role=link]:hover,.words tr[role=link]:focus-visible{background:var(--paper-2);outline:none}
+.words .rk{width:2.2em;font-weight:600;opacity:.6}
+.words .wd{font-family:var(--title);font-weight:900;text-transform:uppercase;font-size:19px;letter-spacing:-.02em;width:30%}
+.words .num{text-align:right;width:4.5em;font-weight:700}
+.words th.num{font-weight:600}
+.words .bar{width:auto}
+.words .stack{display:flex;height:12px;min-width:4px;gap:2px}
+.words .stack i{display:block;min-width:3px}
+@media (max-width:520px){.words .wd{font-size:16px}.words td,.words th{padding-left:5px;padding-right:5px}}
 /* The longer kicker needs the room on a phone: the song count keeps to one line and drops its "Songs" label. */
 .mast .kick #range{white-space:nowrap}
 @media (max-width:520px){.mast .kick .sl{display:none}}
@@ -429,6 +443,12 @@ html,body{background:var(--page)}
     <div class="chart" id="c-genres"></div>
   </section>
 
+  <section class="pn" id="s-lyrics">
+    <h2>Most used lyrics</h2>
+    <p class="sub">The ten words sung most, leaving out the everyday ones. Lyrics from LRCLIB.</p>
+    <div class="chart" id="c-lyrics"></div>
+  </section>
+
   <section class="pn" id="s-tracks">
     <div class="tk"><h2>The tracks</h2>
       <select id="sort" aria-label="Sort tracks">
@@ -457,6 +477,6 @@ html,body{background:var(--page)}
 <!-- The ?v= values make a new page fetch its matching script instead of a cached older one; bump the app.js one whenever app.js changes. -->
 <script>window.FC_KICK = 'Holly Jolly Walker Christmas'; window.FC_PEOPLE = ['Dan', 'James', 'Paddy', 'Chants', 'Hannah', 'Holly'];</script>
 <script src="data.js"></script>
-<script src="../app.js?v=20261221c"></script>
+<script src="../app.js?v=20261221d"></script>
 </body>
 </html>

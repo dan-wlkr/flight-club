@@ -10,6 +10,7 @@ import { readFile, writeFile, appendFile } from 'node:fs/promises';
 import { findCountry } from './countries.mjs';
 import { cleanTitle } from './titles.mjs';
 import { withShareDescription } from './share.mjs';
+import { countWords, findLyrics } from './lyrics.mjs';
 
 const PLAYLIST = process.env.SPOTIFY_PLAYLIST_ID || '1noTAUTrixdczkgwNdt3PN';
 // DATA_DIR points at another page's folder (such as christmas) to rebuild its data.js and index.html instead of the main ones.
@@ -108,6 +109,7 @@ for (const { it, tr } of rows) {
     lb,
     p: tr.popularity ?? was?.p ?? 0,
     isrc: tr.external_ids?.isrc,
+    w: was?.w,                      // lyric word counts, see the lyrics step below
   });
 }
 tracks.sort((a, b) => a.at.localeCompare(b.at));
@@ -261,6 +263,25 @@ try {
   console.warn(`::warning::Popularity and genre lookup failed (${e.message}); popularity and genres left unchanged this run.`);
   notes.push(`Popularity and genre lookup failed (${e.message}); both left unchanged this run.`);
 }
+// ---- lyric word counts (LYRICS=1, for the Christmas page) ----
+// w is the track's most used words and their counts ({} for an instrumental), never the lyrics. Tracks are looked up once;
+// ones LRCLIB can't match are tried again next run.
+if (process.env.LYRICS) {
+  const noLyrics = [];
+  let found = 0;
+  try {
+    for (const t of tracks.filter((x) => x.w === undefined)) {
+      const text = await findLyrics({ artist: t.ar[0], title: t.n, album: t.al, secs: Math.round(t.ms / 1000) });
+      if (text == null) { noLyrics.push(t); continue; }
+      t.w = countWords(text); found++;
+    }
+    notes.push(`Lyrics: ${found} new tracks counted.` + (noLyrics.length ? ` No lyrics found on LRCLIB (tried again next run): ${noLyrics.map((t) => `${t.n} by ${t.ar[0]}`).join('; ')}` : ''));
+  } catch (e) {
+    console.warn(`::warning::Lyrics lookup failed (${e.message}); the rest is tried again next run.`);
+    notes.push(`Lyrics lookup failed (${e.message}); ${found} counted, the rest tried again next run.`);
+  }
+}
+
 const isrcOf = new Map(tracks.map((t) => [t.id, t.isrc]));
 for (const t of tracks) delete t.isrc;
 

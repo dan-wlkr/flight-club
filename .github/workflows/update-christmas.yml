@@ -25,6 +25,7 @@ jobs:
           SPOTIFY_PLAYLIST_ID: 7rzVZ5oS3Q11AstTUi11U8
           DATA_DIR: christmas
           SHARE_KICK: Holly Jolly Walker Christmas
+          LYRICS: "1"
           SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
           SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
           SPOTIFY_REFRESH_TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}

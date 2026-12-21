@@ -370,6 +370,23 @@
     hover(g, (d) => [d.person, `Oldest pick: ${d.old.n}, ${d.old.artist}`, `Average release year ${d.avgYear}`]);
   };
 
+  // Lyric words: each track carries its most used words and their counts (t.w, from the data update), never the lyrics.
+  const wordsOf = (arr) => { const m = new Map(); arr.forEach((t) => Object.entries(t.w || {}).forEach(([w, n]) => { const e = m.get(w) || m.set(w, { n: 0, ts: [] }).get(w); e.n += n; e.ts.push(t); })); return m; };
+  const drawLyrics = () => {
+    const el = $('#c-lyrics'), rows = [...wordsOf(S)].sort((a, b) => b[1].n - a[1].n || b[1].ts.length - a[1].ts.length || a[0].localeCompare(b[0])).slice(0, 10);
+    if (!rows.length) { el.replaceChildren(h('p', { class: 'sub' }, T.some((t) => t.w) ? 'No lyrics found for these picks.' : 'The lyrics arrive with the next data update.')); return; }
+    const max = rows[0][1].n;
+    el.replaceChildren(h('table', { class: 'words' },
+      h('thead', {}, h('tr', {}, h('th', {}, '#'), h('th', {}, 'Word'), h('th', { class: 'bar', 'aria-hidden': 'true' }), h('th', { class: 'num' }, 'Times'), h('th', { class: 'num' }, 'Songs'))),
+      h('tbody', {}, rows.map(([w, d], i) => {
+        const by = PEOPLE.map((p) => [p, d3.sum(d.ts.filter((t) => t.by === p), (t) => t.w[w])]).filter(([, n]) => n);
+        const open = () => go('word-' + w);
+        return h('tr', { class: 'a-up', style: `--i:${i}`, tabindex: 0, role: 'link', title: by.map(([p, n]) => `${p}: ${n}`).join(', '), onclick: open, onkeydown: (ev) => { if (ev.key === 'Enter') open(); } },
+          h('td', { class: 'rk' }, i + 1), h('td', { class: 'wd' }, w),
+          h('td', { class: 'bar' }, h('span', { class: 'stack', style: `width:${(100 * d.n / max).toFixed(1)}%` }, by.map(([p, n]) => h('i', { 'data-p': p, style: `flex:${n};background:${col(p)}` })))),
+          h('td', { class: 'num' }, d.n), h('td', { class: 'num' }, d.ts.length));
+      }))));
+  };
   const drawLabels = () => {
     const rows = [...LABELS].filter(([, v]) => v.length > 1).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
     if (!rows.length) { $('#c-labels').replaceChildren(h('p', { class: 'sub' }, 'No label appears twice.')); return; }
@@ -428,7 +445,7 @@
   // A panel keeps its 'play' class after its entrance, because taking it off restyles every mark at once and stutters the scroll.
   // It comes off only when the chart is rebuilt anyway, so a redraw doesn't replay the entrance.
   const settle = (el) => el && el.classList.remove('play');
-  const drawCharts = () => { $$('.pn.play').forEach(settle); [[drawTimeline, '#c-timeline'], [drawWaffle, '#c-waffle'], [drawLengths, '#c-lengths'], [drawPopularity, '#c-pop'], [drawClock, '#c-clock'], [drawCountries, '#c-countries'], [drawRanges, '#c-ranges'], [drawLabels, '#c-labels'], [drawGenres, '#c-genres']]
+  const drawCharts = () => { $$('.pn.play').forEach(settle); [[drawTimeline, '#c-timeline'], [drawWaffle, '#c-waffle'], [drawLengths, '#c-lengths'], [drawPopularity, '#c-pop'], [drawClock, '#c-clock'], [drawCountries, '#c-countries'], [drawRanges, '#c-ranges'], [drawLabels, '#c-labels'], [drawGenres, '#c-genres'], [drawLyrics, '#c-lyrics']]
     // A slimmer page (such as /christmas) leaves some charts out; their drawing is skipped.
     .forEach(([f, sel]) => { if (!$(sel)) return; try { f(); } catch (e) { console.error(e); } }); if ($('#c-ranges')) drawRanges(); applyFilter(); };
 
@@ -493,6 +510,7 @@
     if ((m = name.match(/^label-(.+)$/)) && (k = find(LABELS, m[1]))) return setView('Label', k, LABELS.get(k));
     if ((m = name.match(/^genre-(.+)$/)) && (k = find(GENRES, m[1]))) return setView('Genre', k, GENRES.get(k));
     if ((m = name.match(/^country-(.+)$/)) && (k = find(COUNTRIES, m[1]))) return setView('Country', k, COUNTRIES.get(k));
+    if ((m = name.match(/^word-([a-z]+)$/)) && (k = wordsOf(S).get(m[1]))) return setView('Lyric', `\u201c${m[1]}\u201d`, k.ts);
     if ((m = name.match(/^decade-(\d{4})$/)) && DECADES.has(+m[1])) return setView('Decade', m[1] + 's', DECADES.get(+m[1]));
     return null;
   };
