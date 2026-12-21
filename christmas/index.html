@@ -251,7 +251,9 @@ h1 .w2{position:relative;z-index:4}
    joined by crossbars; a shaded green body with a gold trim that rides the flap of the lower wing. */
 /* Christmas: a deep red page with snow falling behind cream cards. The masthead, chips and footer sit straight on the red,
    so they swap to cream type; the cards keep the usual paper and ink so the charts read as they do on the main site. */
-:root{--page:#9b1c23;--snow:#f7efe1}
+:root{--page:#9b1c23;--snow:#f7efe1;--p3:#7446c4;--p4:#c8377e;--p5:#a36a00}
+/* Six curators: three cards a row on a wide screen, so they sit in two even rows. */
+@media (min-width:900px){.curs{grid-template-columns:repeat(3,1fr)}}
 html,body{background:var(--page)}
 .mast,.chips,footer,.loader,.wrap>.sub{--paper:var(--page);--paper-2:#86161d;--ink:var(--snow);--hair:color-mix(in srgb,var(--snow) 35%,transparent);color:var(--ink)}
 .sky{--p0:var(--snow);--p1:#f0cd6e;--p2:#a6dcb9}
@@ -452,8 +454,8 @@ html,body{background:var(--page)}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <!-- The ?v= values make a new page fetch its matching script instead of a cached older one; bump the app.js one whenever app.js changes. -->
-<script>window.FC_KICK = 'Holly Jolly Walker Christmas';</script>
+<script>window.FC_KICK = 'Holly Jolly Walker Christmas'; window.FC_PEOPLE = ['Dan', 'James', 'Paddy', 'Chants', 'Hannah', 'Holly'];</script>
 <script src="data.js"></script>
-<script src="../app.js?v=20261221a"></script>
+<script src="../app.js?v=20261221c"></script>
 </body>
 </html>
