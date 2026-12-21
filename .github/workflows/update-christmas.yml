@@ -22,7 +22,7 @@ jobs:
       - name: Rebuild christmas/data.js from Spotify
         run: node scripts/update-data.mjs
         env:
-          SPOTIFY_PLAYLIST_ID: CHRISTMAS_PLAYLIST_ID
+          SPOTIFY_PLAYLIST_ID: 7rzVZ5oS3Q11AstTUi11U8
           DATA_DIR: christmas
           SHARE_KICK: Christmas
           SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
