@@ -258,9 +258,10 @@ html,body{background:var(--page)}
 .mast,.chips,footer,.loader,.wrap>.sub{--paper:var(--page);--paper-2:#86161d;--ink:var(--snow);--hair:color-mix(in srgb,var(--snow) 35%,transparent);color:var(--ink)}
 .sky{--p0:var(--snow);--p1:#f0cd6e;--p2:#a6dcb9}
 .chip i{box-shadow:0 0 0 1.5px var(--snow)}
-/* The cards take the title's off-white cream, in light and dark mode alike, with the usual ink. */
-.stats.headline,.pn{--paper:var(--snow);--paper-2:#ece2cf;--ink:#151413;--plain:var(--ink);--on-plain:var(--paper);--hair:color-mix(in srgb,#151413 26%,transparent);color:var(--ink);background:var(--paper);border-color:transparent;box-shadow:0 10px 30px -16px rgba(40,0,0,.6)}
-.wrap .pn .tk select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23151413' stroke-width='1.6'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E")}
+/* The cards are dark, like the main site in dark mode, in light and dark mode alike: near-black paper, cream ink. */
+.stats.headline,.pn{--paper:#14110f;--paper-2:#221d1a;--ink:var(--snow);--plain:#2a2421;--on-plain:var(--ink);--hair:color-mix(in srgb,var(--snow) 26%,transparent);color:var(--ink);background:var(--paper);border-color:transparent;box-shadow:0 14px 34px -14px rgba(30,0,0,.75)}
+.wrap .pn .tk select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23f7efe1' stroke-width='1.6'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E")}
+.wrap #c-genres g.hit:hover text,.wrap #c-genres g.hit:focus-visible text{fill:var(--paper)}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .wrap{position:relative;z-index:1}
 /* The longer kicker needs the room on a phone: the song count keeps to one line and drops its "Songs" label. */
